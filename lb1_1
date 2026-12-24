@@ -2,27 +2,36 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         Scanner sc = new Scanner(System.in);
-        String[] defaults = {"notepad.exe", "calc.exe", "mspaint.exe"};
+        System.out.println("1 - Блокнот");
+        System.out.println("2 - Калькулятор");
+        System.out.println("3 - Paint");
+        System.out.print("выбери программу: ");
+        String choice = sc.nextLine();
+        String name;
 
-        for (String defaultName : defaults) {
-            System.out.print("имя программы [" + defaultName + "]: ");
-            String name = sc.nextLine().trim();
-            if (name.isEmpty()) name = defaultName;
-            try {
-                Process process = new ProcessBuilder(name).start();
-                System.out.println("PID: " + process.pid());
-                System.out.println("процесс работает: " + process.isAlive());
-                System.out.println("информация: " + process.info());
-                System.out.print("завершить д/н: ");
-                if (sc.nextLine().trim().equalsIgnoreCase("д")) {
-                    process.destroy();
-                    System.out.println("отправлен запрос на завершение");
-                }
-            } catch (IOException e) {
-                System.out.println("не удалось запустить " + name);
-            }
+        if (choice.equals("1")) {
+            name = "notepad.exe";
+        } else if (choice.equals("2")) {
+            name = "calc.exe";
+        } else if (choice.equals("3")) {
+            name = "mspaint.exe";
+        } else {
+            System.out.println("нет такого варианта");
+            sc.close();
+            return;
         }
+
+        Process p = new ProcessBuilder(name).start();
+        System.out.println("PID: " + p.pid());
+        System.out.println("процесс работает: " + p.isAlive());
+        System.out.println("информация: " + p.info());
+        System.out.print("завершить д/н: ");
+        if (sc.nextLine().equalsIgnoreCase("д")) {
+            p.destroy();
+            System.out.println("запрошено завершение");
+        }
+        sc.close();
     }
 }
