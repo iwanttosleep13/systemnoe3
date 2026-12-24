@@ -2,36 +2,27 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) throws IOException {
-
+    public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
+        String[] defaults = {"notepad.exe", "calc.exe", "mspaint.exe"};
 
-        Process p1 = new ProcessBuilder("notepad.exe").start();
-        Process p2 = new ProcessBuilder("calc.exe").start();
-        Process p3 = new ProcessBuilder("mspaint.exe").start();
-
-        System.out.println("Блокнот PID: " + p1.pid());
-        System.out.println("Калькулятор PID: " + p2.pid());
-        System.out.println("Paint PID: " + p3.pid());
-
-        System.out.print("Завершить Блокнот? д/н: ");
-        if (sc.nextLine().equals("д")) {
-            p1.destroy();
-            System.out.println("Блокнот закрыт");
+        for (String defaultName : defaults) {
+            System.out.print("имя программы [" + defaultName + "]: ");
+            String name = sc.nextLine().trim();
+            if (name.isEmpty()) name = defaultName;
+            try {
+                Process process = new ProcessBuilder(name).start();
+                System.out.println("PID: " + process.pid());
+                System.out.println("процесс работает: " + process.isAlive());
+                System.out.println("информация: " + process.info());
+                System.out.print("завершить д/н: ");
+                if (sc.nextLine().trim().equalsIgnoreCase("д")) {
+                    process.destroy();
+                    System.out.println("отправлен запрос на завершение");
+                }
+            } catch (IOException e) {
+                System.out.println("не удалось запустить " + name);
+            }
         }
-
-        System.out.print("Завершить Калькулятор? д/н: ");
-        if (sc.nextLine().equals("д")) {
-            p2.destroy();
-            System.out.println("Калькулятор закрыт");
-        }
-
-        System.out.print("Завершить Paint? д/н: ");
-        if (sc.nextLine().equals("д")) {
-            p3.destroy();
-            System.out.println("Paint закрыт");
-        }
-
-        sc.close();
     }
 }
